@@ -1,0 +1,19 @@
+node_modules
+node_modules/
+dist/
+*.log
+# Tauri / Rust 编译产物
+src-tauri/target/
+src-tauri/gen/
+# 本地金库与个人数据：绝不进仓库
+vault.json
+*.vault.json
+*.workspace.json
+.butler/
+data/
+
+# OCR 桥编译产物（现场编译，不进仓库）
+src/hygiene/ocr/bin/
+
+# 会话/工具状态（deja 索引）
+.deja/

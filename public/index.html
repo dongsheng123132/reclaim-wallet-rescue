@@ -1,0 +1,1646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Reclaim · Web3 资产管家</title>
+<style>
+  :root{--bg:#0f1115;--card:#181b22;--card2:#20242e;--line:#2a2f3a;--txt:#e6e9ef;--dim:#9aa4b2;--acc:#4f8cff;
+    --green:#22c55e;--blue:#3b82f6;--amber:#f59e0b;--gray:#6b7280;--red:#ef4444;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:940px;margin:0 auto;padding:24px 18px 80px}
+  h1{font-size:22px;margin:0 0 4px}
+  .brand{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;flex:0 0 34px;
+    background:linear-gradient(135deg,#4f8cff,#22d3ee);display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:900;color:#0f1115}
+  .brand .name{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1;
+    background:linear-gradient(90deg,#7db0ff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand .zh{color:var(--dim);font-size:15px;font-weight:600;margin-left:2px;align-self:flex-end;padding-bottom:3px}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:2px}
+  .safe{display:inline-block;margin-top:8px;font-size:12px;color:var(--green);border:1px solid var(--green);
+    border-radius:20px;padding:2px 10px}
+  .tabs{display:flex;gap:8px;margin:22px 0 16px;border-bottom:1px solid var(--line)}
+  .tab{padding:10px 16px;cursor:pointer;color:var(--dim);border-bottom:2px solid transparent;user-select:none}
+  .tab.on{color:var(--txt);border-bottom-color:var(--acc);font-weight:600}
+  .panel{display:none} .panel.on{display:block}
+  textarea,input,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Consolas,monospace}
+  select{width:auto;padding:8px 10px}
+  textarea{min-height:120px;resize:vertical}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:15px;
+    cursor:pointer;font-weight:600}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .hint{color:var(--dim);font-size:12.5px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .stat .k{color:var(--dim);font-size:13px} .stat .v{font-size:26px;font-weight:700;margin-top:4px}
+  .wallet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .wallet .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .addr{font:13px ui-monospace,monospace;color:var(--dim);word-break:break-all}
+  .chain{font-weight:700}
+  .bal{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+  .bal:first-of-type{margin-top:8px}
+  .badge{font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px;white-space:nowrap}
+  .b-immediate{background:rgba(34,197,94,.15);color:var(--green)}
+  .b-batch{background:rgba(59,130,246,.15);color:var(--blue)}
+  .b-wait-gas{background:rgba(245,158,11,.15);color:var(--amber)}
+  .b-skip{background:rgba(107,114,128,.2);color:var(--gray)}
+  .b-risk-isolate{background:rgba(239,68,68,.15);color:var(--red)}
+  .reason{color:var(--dim);font-size:12.5px;margin-top:8px}
+  .appr{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+  .appr b{font-size:13px}
+  .plan{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+  .stepn{flex:0 0 22px;height:22px;line-height:22px;text-align:center;border-radius:50%;
+    background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+  .cand{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .cand .lbl{color:var(--acc);font-weight:700;font-size:13px}
+  .cand .mn{font:13px ui-monospace,monospace;margin:6px 0;word-break:break-all}
+  .warn{background:rgba(245,158,11,.1);border:1px solid var(--amber);color:#f7d08a;border-radius:10px;
+    padding:10px 12px;font-size:13px;margin:12px 0}
+  .err{color:var(--red);font-size:13px;margin-top:10px}
+  .muted{color:var(--dim)}
+  .ex{color:var(--acc);cursor:pointer;font-size:12.5px;text-decoration:underline}
+  .foot{margin-top:28px;text-align:center;color:var(--dim);font-size:12px}
+  /* ---- AI 安全中心 ---- */
+  .aihero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+  .aiscore{font-size:46px;font-weight:800;line-height:1;letter-spacing:-1px}
+  .aiscore-unit{font-size:18px;font-weight:600;color:var(--dim)}
+  .aigrade{color:#0f1115;font-weight:800;border-radius:20px;padding:6px 16px;font-size:15px}
+  .aioffline{font-size:12px;color:var(--green);border:1px solid var(--green);border-radius:20px;padding:3px 12px}
+  .aipills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .sevpill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px;border:1px solid transparent}
+  .sev-critical{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.4)}
+  .sev-high{background:rgba(251,146,60,.15);color:#fb923c;border-color:rgba(251,146,60,.4)}
+  .sev-medium{background:rgba(245,158,11,.15);color:var(--amber);border-color:rgba(245,158,11,.4)}
+  .sev-info{background:rgba(59,130,246,.15);color:var(--blue);border-color:rgba(59,130,246,.4)}
+  .sev-ok{background:rgba(34,197,94,.15);color:var(--green);border-color:rgba(34,197,94,.4)}
+  .aisub{font-weight:700;font-size:14px;margin:18px 0 10px}
+  .aialert{background:rgba(239,68,68,.12);border:1px solid var(--red);color:#fca5a5;border-radius:10px;
+    padding:10px 12px;font-size:13px;margin-top:12px;word-break:break-all}
+  .aigrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .aitool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .aitool-name{font-weight:700;font-size:15px}
+  .aitool-sess{color:var(--green);font-size:12.5px;margin-top:6px}
+  .aifind{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-bottom:10px}
+  .aifind.lv-critical{border-left-color:var(--red)}
+  .aifind.lv-high{border-left-color:#fb923c}
+  .aifind.lv-medium{border-left-color:var(--amber)}
+  .aifind.lv-info{border-left-color:var(--blue)}
+  .aifind.lv-up{border-left-color:var(--red);background:rgba(239,68,68,.08)}
+  .aifind-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sevbadge{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px}
+  .aifind-tool{color:var(--dim);font-size:12.5px}
+  .aifind-title{font-weight:700;font-size:14px}
+  .aifind-detail{color:var(--txt);font-size:13px;margin-top:6px}
+  .aifind-ev{color:var(--dim);font-size:12.5px;margin-top:4px;word-break:break-all}
+  .aifind-rem{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;
+    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .copybtn{background:#3a3f4a;padding:6px 12px;font-size:12px;border-radius:8px;flex:0 0 auto}
+  .aichk{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--dim);background:var(--card2);
+    border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer}
+  .aichk input{width:auto;padding:0}
+  .aihide{color:var(--dim);font-size:12.5px;margin-bottom:8px}
+  .aitoast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--green);color:#0f1115;
+    font-weight:700;padding:10px 20px;border-radius:10px;z-index:99;font-size:13px}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}.aigrid{grid-template-columns:1fr}}
+  .tabs{flex-wrap:wrap}
+  #p-ingest{max-width:940px;margin-inline:auto}
+  .ing-drop{position:relative;display:flex;flex-direction:column;height:140px;overflow:hidden;
+    border:2px dashed #3b4252;border-radius:12px;background:#161b22}
+  .ing-drop:focus-within,.ing-drop.over{border:2px solid #58a6ff}
+  .ing-drop.over{background:var(--card2)}
+  .ing-drop textarea{flex:1;min-height:0;padding:14px;border:0;background:transparent;resize:none;outline:none}
+  .ing-drop textarea::placeholder{color:var(--dim);opacity:1}
+  .ing-drop-bar,.ing-section-head,.ing-candidate-top,.ing-candidate-meta,.ing-candidate-actions{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ing-drop-bar{padding:0 10px 8px}
+  .ing-drop-bar [data-ing-action=parse]{margin-left:auto}
+  .ing-drop button,.ing-section-head button,.ing-candidate-actions button{padding:6px 11px;font-size:13px}
+  .ing-drop-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+    color:#58a6ff;font-weight:700;background:#161b22e8}
+  #p-ingest [hidden]{display:none!important}
+  .ing-progress{position:absolute;inset:0 0 auto;width:100%;height:3px;border:0;accent-color:#58a6ff}
+  .ing-ocr-status{display:inline-flex;align-items:center;gap:4px;color:var(--dim);font-size:12px}
+  .ing-ocr-status img{width:18px;height:18px;object-fit:cover;border-radius:3px}
+  .ing-ocr-error{background:#3b191c;border-radius:8px;color:#fca5a5;padding:6px 10px;margin-top:6px}
+  .ing-ocr-error button{margin-left:8px}
+  .ing-chain-details,#ingGasDetails{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:var(--card)}
+  .ing-chain-details>summary,#ingGasDetails>summary{padding:9px 12px}
+  .ing-toggle{float:right;color:var(--dim);font-size:13px}
+  .ing-chain-details[open] .ing-toggle-closed,.ing-chain-details:not([open]) .ing-toggle-open{display:none}
+  .ing-chains{border:0;min-width:0;margin:0;padding:0 12px 12px}
+  .ing-chain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+  .ing-chain-grid label{min-width:0}
+  .ing-controls input{width:70px;padding:8px}
+  .ing-controls label{display:flex;align-items:center;gap:6px}
+  .ing-presets button{border:1px solid var(--line);border-radius:99px}
+  .ing-presets [aria-pressed=true]{border-color:#58a6ff;color:#b6dcff}
+  #p-ingest summary{cursor:pointer}
+  #p-ingest h2{font-size:18px;margin:8px 0}
+  #p-ingest .ing-section-head h2{margin-right:auto}
+  .ing-section-head{margin-top:12px;margin-bottom:6px}
+  .ing-candidate-top{flex-wrap:nowrap}
+  .ing-candidate-top input{flex:1;min-width:0;padding:6px 8px}
+  .ing-type{background:var(--card2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .ing-candidate-meta{color:var(--dim);margin-top:6px;font-size:13px}
+  .ing-candidate-meta button,.ing-candidate-actions .ing-ignore{background:transparent;color:var(--dim);padding:4px 6px}
+  .ing-candidate-actions{margin-top:10px}
+  .ing-candidate-actions .ing-secondary{background:transparent;border:1px solid var(--line)}
+  .ing-candidate-mobile{display:none}
+  .ing-vault-entry .bal .addr,#ingGas .addr{min-width:0;overflow-wrap:anywhere}
+  #ingGasDetails>div{padding:0 12px 12px}
+  .ing-toast{display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);white-space:nowrap}
+  @media(width < 640px){
+    .ing-drop{height:116px}
+    .ing-chain-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ing-candidate-actions>.ing-primary{flex:1}
+    .ing-candidate-desktop{display:none}
+    .ing-candidate-mobile{display:block}
+    .ing-candidate-mobile summary{padding:5px 8px;color:var(--dim)}
+    .ing-candidate-mobile[open]{flex-basis:100%}
+    .ing-vault-entry .bal{flex-wrap:wrap}
+  }
+  .ing-funded{color:var(--green)}
+  .ing-funded-card{border-color:var(--green)}
+  .ing-table{overflow-x:auto}
+  .ing-table table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+  .ing-table td,.ing-table th{padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .ing-editor:not(:empty){border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .ing-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .ing-chips span{display:flex;gap:2px}
+  .ing-chips button{padding:6px 8px}
+  .ing-chips [aria-pressed=true]{background:var(--blue)}
+  #ingConfirm{color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(560px,90vw)}
+  #ingConfirm::backdrop{background:rgba(0,0,0,.65)}
+  #ingConfirmItems{max-height:50vh;overflow:auto}
+  .ing-choice{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--line)}
+  .ing-choice label{display:flex;align-items:center;gap:8px}
+  .ing-choice input[type=checkbox]{width:auto}
+  .ing-choice input[type=text]{flex:1 1 155px;min-width:0}
+  .ing-label{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <span class="logo">R</span>
+    <span class="name">Reclaim</span>
+    <span class="zh">Web3 资产管家</span>
+  </div>
+  <div class="sub">找回散落在旧钱包里的每一笔资产 · 算清真实回收价值 · 让废弃钱包安全退休</div>
+  <span class="safe">🔒 全本地 · 开源 · 非托管 —— 数据不出你的电脑</span>
+
+  <div class="tabs">
+    <div class="tab on" data-t="aiaudit">🛡️ AI 安全中心</div>
+    <div class="tab" data-t="scan">扫描资产</div>
+    <div class="tab" data-t="recover">倒序还原</div>
+    <div class="tab" data-t="derive">地址推导</div>
+    <div class="tab" data-t="ws">钱包库</div>
+    <div class="tab" data-t="sweep">秒集</div>
+    <div class="tab" data-t="ingest">导入金库</div>
+  </div>
+
+  <!-- AI 安全中心 -->
+  <div class="panel on" id="p-aiaudit">
+    <div class="hint">体检本机已安装的 AI 编码工具 / Agent（DSH、Claude Code、Codex、Cursor、OpenClaw…）的隐私与安全配置，并只读排查历史会话日志里是否残留私钥 / 助记词。全程本机完成，不联网、不改动你的任何文件。</div>
+    <div id="aiDash"><div class="muted" style="margin-top:14px">正在体检本机 AI 工具…</div></div>
+    <div class="row" style="margin-top:16px">
+      <button id="aiAuditBtn" onclick="loadAiAudit(true)">🔄 重新体检</button>
+      <button id="aiScanBtn" onclick="doAiLogScan()" style="background:#3a3f4a">🔎 扫描 AI 历史会话泄密</button>
+      <span class="hint" id="aiScanHint"></span>
+    </div>
+    <div class="row" id="aiToolPick" style="margin-top:8px"></div>
+    <div id="aiFindings" style="margin-top:8px"></div>
+    <div id="aiScanOut" style="margin-top:8px"></div>
+  </div>
+
+  <!-- 扫描 -->
+  <div class="panel" id="p-scan">
+    <div class="hint">每行一个地址，支持 EVM(0x…) / Bitcoin(bc1…、1…) / Solana。
+      <span class="ex" onclick="fillExample()">填个示例试试</span></div>
+    <textarea id="addrs" placeholder="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045&#10;bc1q...&#10;每行一个"></textarea>
+    <input id="mainWallet" placeholder="（可选）归集目标主钱包地址，用于生成清理计划" style="margin-top:10px" />
+    <div class="row">
+      <button id="scanBtn" onclick="doScan()">扫描</button>
+      <span class="hint" id="scanHint"></span>
+    </div>
+    <div id="scanOut"></div>
+  </div>
+
+  <!-- 还原 -->
+  <div class="panel" id="p-recover">
+    <div class="hint">把顺序被打乱/倒序的助记词粘进来（12/15/18/21/24 个词），自动试出通过校验的顺序。</div>
+    <textarea id="recIn" placeholder="yellow thank winner legal useful worth sausage wave year thank winner legal"></textarea>
+    <div class="row"><button id="recBtn" onclick="doRecover()">还原</button></div>
+    <div id="recOut"></div>
+  </div>
+
+  <!-- 推导 -->
+  <div class="panel" id="p-derive">
+    <div class="hint">输入助记词或私钥（16 进制/WIF），推导出各链地址。全在本机计算。</div>
+    <input id="derIn" placeholder="助记词 或 0x私钥" />
+    <div class="row"><button id="derBtn" onclick="doDerive()">推导</button></div>
+    <div id="derOut"></div>
+  </div>
+
+  <!-- 钱包库 -->
+  <div class="panel" id="p-ws">
+    <div class="hint">把你的钱包地址存进本地钱包库，管理生命周期与退休。数据存在本机 <code>butler.workspace.json</code>，只存地址与备注，不存私钥。</div>
+    <div class="row" style="margin-top:8px">
+      <button onclick="syncWs()" id="syncBtn">🔄 巡检全部</button>
+      <span class="hint" id="wsHint">扫描全部钱包并自动更新生命周期状态</span>
+    </div>
+    <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="wsAddr" placeholder="钱包地址 (EVM/BTC/SOL)" />
+      <input id="wsLabel" placeholder="备注名，如 空投号A" />
+      <input id="wsTags" placeholder="标签，逗号分隔，如 空投钱包,旧钱包" />
+      <button onclick="addWs()">加入钱包库</button>
+    </div>
+    <div id="wsOut" style="margin-top:16px"></div>
+  </div>
+
+  <!-- 秒集 -->
+  <div class="panel" id="p-sweep">
+    <div class="warn">⚠️ 本页仅用于<b>本机预演签名</b>（不广播交易），帮你提前核对每笔待转资产与 Gas。确认无误后，请使用命令行 <code>npm run butler -- sweep --broadcast</code> 执行真实广播。</div>
+    <textarea id="swSecret" placeholder="助记词 或 私钥（本机使用，绝不上传）"></textarea>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:8px">
+      <input id="swTo" placeholder="目标安全地址 0x..." />
+      <select id="swChain"></select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+      <input id="swIndex" type="number" min="0" value="0" placeholder="账户序号 0=第1个" title="同一助记词的第几个账户" />
+      <select id="swVariant"><option value="standard">MetaMask 路径</option><option value="ledger">Ledger Live 路径</option></select>
+    </div>
+    <div class="hint" style="margin-top:6px">不确定钱在第几个账户？先去「地址推导」看你助记词的多个账户，认出地址再回来填序号。</div>
+    <div class="row" style="margin-top:10px">
+      <button id="swDryBtn" onclick="doSweep()">预演（本机签名 · 不广播）</button>
+      <span class="hint" id="swHint"></span>
+    </div>
+    <div id="swOut"></div>
+  </div>
+
+  <div class="panel" id="p-ingest">
+    <div class="ing-drop" id="ingDrop">
+      <progress id="ingProgress" class="ing-progress" aria-label="识图进度" hidden></progress>
+      <textarea id="ingText" aria-label="粘贴截图、助记词或私钥" placeholder="⌘V 贴截图/助记词/私钥，或拖图进来"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div id="ingDragHint" class="ing-drop-hint" hidden>松手识图</div>
+      <div class="ing-drop-bar">
+        <button class="copybtn" data-ing-action="clipboard">读剪贴板</button>
+        <button class="copybtn" data-ing-action="pick">选图</button>
+        <input id="ingFiles" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.heic,.txt,.md,.csv,.json" hidden />
+        <span id="ingOcrStatus" class="ing-ocr-status" role="status" hidden><img id="ingOcrThumb" alt="" hidden /><span id="ingOcrLabel"></span></span>
+        <button data-ing-action="parse" disabled>解析</button>
+      </div>
+    </div>
+    <div id="ingOcrError" class="ing-ocr-error" hidden><span role="alert">图没看清，截近亮些再试，或改贴文字</span>
+      <button class="copybtn" data-ing-action="retryOcr">重试</button></div>
+    <details class="ing-chain-details">
+      <summary><span id="ingChainSummary">EVM常用(4)+Cosmos · 5户 · 快</span>
+        <span class="ing-toggle ing-toggle-closed">展开▾</span><span class="ing-toggle ing-toggle-open">收起▴</span></summary>
+      <fieldset id="ingChains" class="ing-chains" aria-label="找钱范围">
+        <div class="row ing-presets">
+          <button class="copybtn" type="button" data-ing-preset="common" aria-pressed="true">EVM常用默认</button>
+          <button class="copybtn" type="button" data-ing-preset="evm" aria-pressed="false">全EVM</button>
+          <button class="copybtn" type="button" data-ing-preset="all" aria-pressed="false">全12链</button>
+        </div>
+        <div class="ing-chain-grid">
+          <label class="aichk"><input type="checkbox" value="ethereum" checked />Ethereum</label>
+          <label class="aichk"><input type="checkbox" value="bsc" checked />BNB Chain</label>
+          <label class="aichk"><input type="checkbox" value="zksync" checked />zkSync</label>
+          <label class="aichk"><input type="checkbox" value="polygon" checked />Polygon</label>
+          <label class="aichk"><input type="checkbox" value="arbitrum" />Arbitrum</label>
+          <label class="aichk"><input type="checkbox" value="optimism" />Optimism</label>
+          <label class="aichk"><input type="checkbox" value="base" />Base</label>
+          <label class="aichk"><input type="checkbox" value="avalanche" />Avalanche</label>
+          <label class="aichk"><input type="checkbox" value="linea" />Linea</label>
+          <label class="aichk"><input type="checkbox" value="btc" />BTC</label>
+          <label class="aichk"><input type="checkbox" value="sol" />SOL</label>
+          <label class="aichk"><input type="checkbox" value="cosmos" checked />Cosmos</label>
+        </div>
+        <div class="row ing-controls">
+          <label>账户数 <input id="ingAccounts" type="number" min="1" max="50" value="5" /></label>
+          <label>模式 <select id="ingMode"><option value="fast">快</option><option value="full">全</option></select></label>
+        </div>
+        <div class="hint">BTC/SOL/Cosmos 快查前 3 户。全模式找钱查所有支持的链，金库复查按勾选查询。</div>
+      </fieldset>
+    </details>
+    <p id="ingStatus" class="hint" role="status"></p>
+    <p class="hint" id="ingEmpty">把图或助记词贴上面，结果在这显示（纯本地）</p>
+    <section id="ingCandidateSection" hidden>
+      <div class="ing-section-head">
+        <h2>候选</h2>
+        <button data-ing-action="auto">一键找钱并入库</button>
+        <button class="copybtn" data-ing-action="clear">清</button>
+      </div>
+      <div id="ingCandidates"></div>
+    </section>
+    <div class="aitoast ing-toast" id="ingUndoToast" hidden><span role="status">已忽略候选</span>
+      <button class="copybtn" data-ing-action="undo">撤回</button></div>
+
+    <div class="ing-section-head">
+      <h2>金库</h2>
+      <button class="copybtn" data-ing-action="vault">刷新</button>
+      <button class="copybtn" data-ing-action="export">导出 watch-only JSON</button>
+    </div>
+    <div id="ingVault"></div>
+    <details id="ingGasDetails">
+      <summary>Gas 站</summary>
+      <div>
+        <button class="copybtn" data-ing-action="gasRefresh">刷新余额</button>
+        <p class="hint">以后扫到多余 gas 时往这里补一点，留作应急</p>
+        <div id="ingGas"><button data-ing-action="gasCreate">创建 Gas 站</button></div>
+      </div>
+    </details>
+    <dialog id="ingConfirm">
+      <form method="dialog">
+        <h2>确认写入加密金库</h2>
+        <div id="ingConfirmItems"></div>
+        <div class="row"><button value="cancel" class="copybtn">取消</button><button id="ingConfirmWrite" value="write">确认入库</button></div>
+      </form>
+    </dialog>
+  </div>
+
+  <div class="foot">Reclaim · 开源 · 免费 · 全本地 —— 数据不出你的电脑 · 界面 v2026-12-02.2</div>
+</div>
+
+<script>
+const RECO = {
+  "immediate":"建议立即处理","batch":"建议合并处理","wait-gas":"等待 Gas 降低",
+  "skip":"不值得处理","risk-isolate":"风险隔离"
+};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); document.getElementById('p-'+t.dataset.t).classList.add('on');
+  if(t.dataset.t==='ws') loadWs();
+  if(t.dataset.t==='sweep') loadChains();
+  if(t.dataset.t==='aiaudit') // 页面版本自检：老页面（meta 缺失/版本不符）提示强制刷新，避免拿旧 JS 当新功能
+(async () => {
+  try {
+    const meta = document.querySelector('meta[name="reclaim-ui-version"]');
+    const r = await fetch('/api/version', { headers: { 'x-reclaim-token': TOKEN } });
+    const j = await r.json();
+    if (!meta || meta.getAttribute('content') !== j.ui) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#f59e0b;color:#0f1115;'
+        + 'font-weight:700;text-align:center;padding:8px 12px;font-size:13px';
+      bar.textContent = '检测到页面是旧版本，请强制刷新（⌘⇧R / Ctrl+F5）后再操作';
+      document.body.appendChild(bar);
+    }
+  } catch { /* 自检失败不影响使用 */ }
+})();
+
+loadAiAudit();
+  if(t.dataset.t==='ingest' && !ingVaultLoaded) ingLoadVault();
+  if(t.dataset.t!=='ingest') ingCloseEditors();
+});
+function fillExample(){document.getElementById('addrs').value='0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045';}
+const TOKEN = document.querySelector('meta[name="reclaim-token"]')?.getAttribute('content') || '';
+async function api(path, body){
+  const r = await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-reclaim-token':TOKEN},body:JSON.stringify(body)});
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error||('HTTP '+r.status));
+  return j;
+}
+const money = n => '$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const escAttr = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function doScan(){
+  const btn=document.getElementById('scanBtn'), out=document.getElementById('scanOut');
+  const hint=document.getElementById('scanHint');
+  const addrs=document.getElementById('addrs').value.split(/[\s,]+/).filter(Boolean);
+  if(!addrs.length){out.innerHTML='<div class="err">请先输入地址</div>';return;}
+  btn.disabled=true; hint.textContent='扫描中…（多链并发，约 5-15 秒）'; out.innerHTML='';
+  try{
+    const rep=await api('/api/scan',{addresses:addrs, mainWallet:document.getElementById('mainWallet').value.trim()});
+    hint.textContent='';
+    let html='<div class="cards">'
+      +`<div class="stat"><div class="k">资产总价值</div><div class="v">${money(rep.totalValueUsd)}</div></div>`
+      +`<div class="stat"><div class="k">预计净可回收</div><div class="v" style="color:var(--green)">${money(rep.totalNetUsd)}</div></div>`
+      +'</div>';
+    if(!rep.proxyUsed) html+='<div class="warn">未检测到代理，国内直连公共节点可能超时。可用 BUTLER_PROXY 启动。</div>';
+    if(rep.unknownAddresses?.length) html+='<div class="warn">无法识别的地址：'+esc(rep.unknownAddresses.join(', '))+'</div>';
+    if(!rep.reports.length) html+='<div class="muted">这些地址在支持的链上都没查到余额。</div>';
+    for(const w of rep.reports){
+      const rc=w.netRecovery.recommendation;
+      html+='<div class="wallet"><div class="top">'
+        +`<div><span class="chain">${esc(w.chainName)}</span> · <span class="muted">${money(w.totalValueUsd)}</span></div>`
+        +`<span class="badge b-${rc}">${RECO[rc]||rc}</span></div>`
+        +`<div class="addr">${esc(w.address)}</div>`
+        +`<div class="reason">生命周期建议：<b style="color:var(--txt)">${esc(w.statusLabel)}</b></div>`;
+      if(w.error){ html+=`<div class="err">⚠️ ${esc(w.error)}</div>`; }
+      for(const b of w.balances){ if(b.amount<=0) continue;
+        const val=b.valueUsd!=null?money(b.valueUsd):'<span class="muted">无价格</span>';
+        let risk='';
+        if(b.riskLevel==='danger') risk=` <span class="badge b-risk-isolate">🚨 危险</span>`;
+        else if(b.riskLevel==='warn') risk=` <span class="badge b-wait-gas">⚠ 注意</span>`;
+        html+=`<div class="bal"><span>${esc(b.symbol)} <span class="muted">${b.amount}</span>${risk}</span><span>${val}</span></div>`;
+        if(b.riskFlags&&b.riskFlags.length) html+=`<div class="reason" style="margin:0 0 4px">↳ ${esc(b.riskFlags.join('、'))}</div>`;
+      }
+      html+=`<div class="reason">净回收 ${money(w.netRecovery.netUsd)}（成本 ${money(w.netRecovery.gasCostUsd+w.netRecovery.swapCostUsd)}）· ${esc(w.netRecovery.reasons.join('；'))}</div>`;
+      // 授权风险
+      if(w.approvals&&w.approvals.length){
+        html+=`<div class="appr"><b>授权风险 (${w.approvals.length})</b>`;
+        for(const ap of w.approvals){
+          const b = ap.kind==='nft'
+            ? '<span class="badge b-risk-isolate">NFT 全合集授权</span>'
+            : (ap.unlimited?'<span class="badge b-risk-isolate">无限额度</span>':'<span class="badge b-batch">有限额度</span>');
+          const label = ap.kind==='nft' ? (esc(ap.token.slice(0,10))+'…(合集)') : esc(ap.tokenSymbol||ap.token.slice(0,10));
+          html+=`<div class="bal"><span class="addr">${label} → ${esc(ap.spender.slice(0,12))}…</span>${b}</div>`;
+        }
+        html+='</div>';
+      } else if(w.approvalNote){
+        html+=`<div class="reason">授权扫描：${esc(w.approvalNote)}</div>`;
+      }
+      // NFT 持仓
+      if(w.nfts&&w.nfts.total>0){
+        html+=`<div class="appr"><b>NFT 持仓 (${w.nfts.total})</b>`;
+        for(const c of w.nfts.collections){
+          html+=`<div class="bal"><span class="addr">${esc(c.name)} ×${c.count}</span><span class="muted">${c.floorEth?('地板 '+c.floorEth+' ETH'):''}</span></div>`;
+        }
+        html+='</div>';
+      }
+      // 清理计划
+      if(w.plan){
+        html+=`<div class="plan"><b>清理计划</b> <span class="muted">${esc(w.plan.verdict)}</span>`;
+        for(const st of w.plan.steps){
+          const cost=st.estCostUsd>0?` <span class="muted">~${money(st.estCostUsd)}</span>`:'';
+          html+=`<div class="step"><span class="stepn">${st.order}</span><div><div>${esc(st.title)}${cost}</div><div class="reason" style="margin-top:2px">${esc(st.reason)}</div></div></div>`;
+        }
+        html+='</div>';
+      }
+      html+='</div>';
+    }
+    out.innerHTML=html;
+  }catch(e){ hint.textContent=''; out.innerHTML='<div class="err">出错：'+esc(e.message)+'</div>'; }
+  finally{ btn.disabled=false; }
+}
+
+async function doRecover(){
+  const btn=document.getElementById('recBtn'), out=document.getElementById('recOut');
+  btn.disabled=true; out.innerHTML='<div class="muted">计算中…</div>';
+  try{
+    const {candidates}=await api('/api/recover',{text:document.getElementById('recIn').value});
+    if(!candidates.length){out.innerHTML='<div class="err">没试出通过校验的顺序（可能拼写错误或非英文助记词）。</div>';return;}
+    let html='<div class="warn">找到 '+candidates.length+' 个通过 BIP39 校验的候选。'
+      +(candidates.length>1?'认得出 ETH 地址的那个才是你的（校验和会偶发碰撞）。':'')+'</div>';
+    for(const c of candidates){
+      html+='<div class="cand"><div class="lbl">'+esc(c.label)+'</div>'
+        +'<button class="copybtn" data-reveal="'+escAttr(c.id)+'">展开词序</button><div class="mn" hidden></div>'
+        +'<div class="addr">ETH: '+esc(c.ethAddress||'-')+'</div></div>';
+    }
+    out.innerHTML=html;
+    for(const reveal of out.querySelectorAll('[data-reveal]')){
+      reveal.onclick=async()=>{
+        const words=reveal.nextElementSibling;
+        if(!words.hidden){
+          words.textContent='';
+          words.hidden=true;
+          reveal.textContent='展开词序';
+          return;
+        }
+        reveal.disabled=true;
+        try{
+          const {secret}=await apiGet('/api/ingest/candidate/'+encodeURIComponent(reveal.dataset.reveal));
+          words.textContent=secret;
+          words.hidden=false;
+          reveal.textContent='收起词序';
+        }catch(error){
+          words.textContent=error.message;
+          words.hidden=false;
+          reveal.textContent='收起';
+        }finally{ reveal.disabled=false; }
+      };
+    }
+  }catch(e){ out.innerHTML='<div class="err">出错：'+esc(e.message)+'</div>'; }
+  finally{ btn.disabled=false; }
+}
+
+async function doDerive(){
+  const btn=document.getElementById('derBtn'), out=document.getElementById('derOut');
+  btn.disabled=true; out.innerHTML='<div class="muted">计算中…</div>';
+  const line=(k,v)=>v?`<div class="bal"><span>${k}</span><span class="addr">${esc(v)}</span></div>`:'';
+  try{
+    const r=await api('/api/accounts',{secret:document.getElementById('derIn').value,count:5});
+    let html='';
+    if(r.kind==='mnemonic'){
+      html+='<div class="warn">同一助记词会派生<b>多个账户</b>（像 MetaMask 的 Account 1/2/3…）。认出你自己在用的那个地址——不同钱包路径地址不同，Ledger 用的是 ETH·Ledger 那一行。秒集时用对应的「账户序号」。</div>';
+      for(const a of r.accounts){
+        html+=`<div class="wallet"><div class="top"><b>Account ${a.index+1}</b><span class="muted">序号 index ${a.index}</span></div>`
+          +line('ETH',a.eth)+line('ETH · Ledger',a.ethLedger)+line('BTC',a.btcSegwit)+line('SOL',a.sol)+'</div>';
+      }
+    }else{
+      const a=r.accounts[0];
+      html='<div class="wallet"><div class="muted">来源：私钥</div>'+line('ETH',a.eth)+line('BTC (segwit)',a.btcSegwit)+line('BTC (legacy)',a.btcLegacy)+'</div>';
+    }
+    out.innerHTML=html;
+  }catch(e){ out.innerHTML='<div class="err">出错：'+esc(e.message)+'</div>'; }
+  finally{ btn.disabled=false; }
+}
+
+// ---- 钱包库 ----
+let wsStatuses=[];
+async function apiGet(path){const r=await fetch(path,{headers:{'x-reclaim-token':TOKEN}});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;}
+async function loadWs(){
+  const out=document.getElementById('wsOut'); out.innerHTML='<div class="muted">加载中…</div>';
+  try{ renderWs(await apiGet('/api/ws')); }
+  catch(e){ out.innerHTML='<div class="err">出错：'+esc(e.message)+'</div>'; }
+}
+function renderWs(view){
+  wsStatuses=view.statuses||[];
+  const out=document.getElementById('wsOut');
+  if(!view.wallets.length){ out.innerHTML='<div class="muted">钱包库为空，用上面的表单加入第一个钱包。</div>'; return; }
+  let html='';
+  for(const w of view.wallets){
+    const opts=wsStatuses.map(s=>`<option value="${s.value}" ${w.status===s.value?'selected':''}>${esc(s.label)}</option>`).join('');
+    const tags=(w.tags||[]).map(t=>`<span class="badge b-batch">#${esc(t)}</span>`).join(' ');
+    html+='<div class="wallet"><div class="top">'
+      +`<div><b>${esc(w.label)}</b> <span class="muted">${esc((w.chains||[]).join('/'))}</span> ${tags}</div>`
+      +`<span class="badge b-batch">${esc(w.statusLabelText)}</span></div>`
+      +`<div class="addr">${esc(w.address)}</div>`;
+    if(w.lastSnapshot) html+=`<div class="reason">上次快照：${money(w.lastSnapshot.totalValueUsd)} @${esc(w.lastSnapshot.scannedAt.slice(0,10))}${w.lastSnapshot.topAssets?(' · '+esc(w.lastSnapshot.topAssets)):''}</div>`;
+    html+=`<div class="row" style="margin-top:8px">`
+      +`<select data-id="${escAttr(w.id)}" onchange="setStatus(this.dataset.id,this.value)">${opts}</select>`
+      +`<button data-id="${escAttr(w.id)}" onclick="retireWs(this.dataset.id)">退休归档</button>`
+      +`<button data-id="${escAttr(w.id)}" onclick="removeWs(this.dataset.id)" style="background:#3a3f4a">删除</button></div>`;
+    if(w.retireCard){const c=w.retireCard;
+      html+=`<div class="plan"><b>退休档案卡</b><div class="reason">网络 ${esc((c.chains||[]).join('/'))} · 仍监控 ${c.stillMonitor?'是':'否'} · 纪念资产 ${c.hasMemorabilia?'有':'无'}<br>助记词存放提示：${esc(c.mnemonicHint||'(未填)')}<br>继承说明：${esc(c.inheritanceNote||'(未填)')}</div></div>`;}
+    html+='</div>';
+  }
+  out.innerHTML=html;
+}
+async function addWs(){
+  const address=document.getElementById('wsAddr').value.trim();
+  const label=document.getElementById('wsLabel').value.trim();
+  const tags=document.getElementById('wsTags').value.trim();
+  if(!address){alert('请填地址');return;}
+  try{ renderWs(await api('/api/ws/add',{address,label,tags}));
+    document.getElementById('wsAddr').value='';document.getElementById('wsLabel').value='';document.getElementById('wsTags').value='';
+  }catch(e){ alert('出错：'+e.message); }
+}
+async function setStatus(id,status){ try{ renderWs(await api('/api/ws/set',{id,status})); }catch(e){ alert(e.message); loadWs(); } }
+async function removeWs(id){ if(!confirm('确定从钱包库删除？（只删记录，不影响链上资产）'))return; try{ renderWs(await api('/api/ws/remove',{id})); }catch(e){ alert(e.message); } }
+async function retireWs(id){
+  const hint=prompt('助记词存放位置提示（只存提示，不要填助记词本身）：','');
+  if(hint===null)return;
+  const inheritance=prompt('继承说明（可留空）：','')||'';
+  const memorabilia=confirm('这个钱包是否有纪念/长期价值资产？（确定=有）');
+  try{ renderWs(await api('/api/ws/retire',{id,hint,inheritance,memorabilia})); }catch(e){ alert(e.message); }
+}
+async function syncWs(){
+  const btn=document.getElementById('syncBtn'), hint=document.getElementById('wsHint');
+  btn.disabled=true; hint.textContent='巡检中…（扫描全部钱包，约 10-30 秒）';
+  try{ const v=await api('/api/ws/sync',{}); renderWs(v);
+    const n=(v.changes||[]).filter(c=>c.oldStatus!==c.newStatus).length;
+    hint.textContent=`巡检完成，总价值 ${money(v.totalValueUsd||0)}，${n} 个钱包状态有变化`;
+  }catch(e){ hint.textContent=''; alert('巡检出错：'+e.message); }
+  finally{ btn.disabled=false; }
+}
+
+// ---- 秒集 ----
+let chainsLoaded=false;
+async function loadChains(){
+  if(chainsLoaded) return;
+  try{ const {chains}=await apiGet('/api/chains');
+    const sel=document.getElementById('swChain');
+    sel.innerHTML=chains.map(c=>`<option value="${c.key}">${esc(c.name)}</option>`).join('');
+    chainsLoaded=true;
+  }catch(e){/* 忽略 */}
+}
+async function doSweep(){
+  const out=document.getElementById('swOut'), hint=document.getElementById('swHint');
+  const secret=document.getElementById('swSecret').value.trim();
+  const destination=document.getElementById('swTo').value.trim();
+  const chainKey=document.getElementById('swChain').value||'ethereum';
+  if(!secret){alert('请输入助记词/私钥');return;}
+  if(!destination){alert('请输入目标安全地址');return;}
+  const accountIndex=Number(document.getElementById('swIndex').value)||0;
+  const variant=document.getElementById('swVariant').value||'standard';
+  document.getElementById('swDryBtn').disabled=true;
+  hint.textContent='预演中（本机签名，不广播）…';
+  try{
+    const r=await api('/api/sweep',{secret,destination,chainKey,broadcast:false,accountIndex,variant});
+    hint.textContent='';
+    let html='';
+    if(r.plan.needsGasTopUp) html+='<div class="warn">原生币不足以支付 Gas —— 请先给该钱包补充少量原生币再归集。</div>';
+    for(const w of (r.plan.warnings||[])) html+=`<div class="reason">· ${esc(w)}</div>`;
+    for(const s of (r.plan.skipped||[])) html+=`<div class="reason">⛔ 跳过 ${esc(s.symbol)}：${esc(s.reason)}</div>`;
+    html+=`<div class="wallet"><div class="top"><div><b>${esc(r.address.slice(0,10))}…</b> → ${esc(destination.slice(0,12))}…</div><span class="badge b-batch">${r.txs.length} 笔</span></div>`;
+    for(const t of r.txs) html+=`<div class="bal"><span>#${t.nonce} ${t.step.kind==='erc20'?'转代币':'转原生'} ${esc(t.step.symbol)}</span><span class="muted">已本地签名·未广播</span></div>`;
+    html+='</div>';
+    if(r.txs.length>0){
+      const extraArgs = (accountIndex>0?` --index ${accountIndex}`:'') + (variant==='ledger'?' --variant ledger':'');
+      const cliCmd = `npm run butler -- sweep --to ${destination} --chain ${chainKey}${extraArgs} --broadcast`;
+      html+=`<div class="warn">✅ 预演完成（未广播）。为防止浏览器侧风险，真实广播仅限命令行执行：<br><code style="display:block;margin-top:6px;word-break:break-all">${esc(cliCmd)}</code></div>`;
+    }
+    if(r.txs.length===0 && !r.plan.needsGasTopUp) html+='<div class="muted">没有可归集的资产。</div>';
+    out.innerHTML=html;
+  }catch(e){ hint.textContent=''; out.innerHTML='<div class="err">出错：'+esc(e.message)+'</div>'; }
+  finally{ document.getElementById('swDryBtn').disabled=false; }
+}
+
+// ---- AI 安全中心 ----
+const AI_TOOL_LABELS=[["dsh","DSH"],["claude","Claude Code"],["codex","Codex"],["openclaw","OpenClaw"],["hermes","Hermes"],["cursor","Cursor"],["aider","Aider"],["t3","T3 Code"],["gemini","Gemini CLI"],["antigravity","Antigravity"]];
+const SEV_LABEL={critical:'CRITICAL',high:'HIGH',medium:'MEDIUM',info:'INFO',ok:'OK'};
+const SEV_SET=['critical','high','medium','info','ok'];
+const GRADE_COLOR={A:'var(--green)',B:'var(--blue)',C:'var(--amber)',D:'#fb923c',F:'var(--red)'};
+let aiAuditLoaded=false;
+
+function aiToast(msg){
+  const t=document.createElement('div'); t.className='aitoast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),1800);
+}
+async function copyRem(text){
+  try{ await navigator.clipboard.writeText(text); aiToast('已复制加固建议到剪贴板'); }
+  catch(e){ aiToast('复制失败，请手动选择文本'); }
+}
+function sevClass(sev){ return SEV_SET.includes(sev)?sev:'info'; }
+
+async function loadAiAudit(force){
+  if(aiAuditLoaded && !force) return;
+  const dash=document.getElementById('aiDash');
+  const findingsOut=document.getElementById('aiFindings');
+  dash.innerHTML='<div class="muted" style="margin-top:14px">正在'+(force?'重新':'')+'体检本机 AI 工具…</div>';
+  try{
+    const rep=await apiGet('/api/ai-audit');
+    aiAuditLoaded=true;
+    renderAiDash(rep);
+    renderAiFindings(rep);
+    renderAiToolPick();
+  }catch(e){
+    dash.innerHTML='<div class="err">体检失败：'+esc(e.message)+'</div>';
+    findingsOut.innerHTML='';
+  }
+}
+function renderAiDash(rep){
+  const dash=document.getElementById('aiDash');
+  const c=rep.counts||{};
+  const grade=String(rep.grade||'?');
+  const gc=GRADE_COLOR[grade]||'var(--gray)';
+  const score=Number(rep.score)||0;
+  const pills=SEV_SET.map(k=>`<span class="sevpill sev-${k}">${SEV_LABEL[k]} ${Number(c[k]||0)}</span>`).join('');
+  let html='<div class="aihero">'
+    +`<div class="aiscore" style="color:${gc}">${score}<span class="aiscore-unit"> / 100</span></div>`
+    +`<div class="aigrade" style="background:${gc}">${esc(grade)} 级</div>`
+    +'<div class="aioffline">🔒 100% 离线只读</div>'
+    +'</div>'
+    +`<div class="aipills">${pills}</div>`;
+  const listeners=Array.isArray(rep.exposedListeners)?rep.exposedListeners:[];
+  if(listeners.length){
+    html+='<div class="aialert">🚨 检测到可能对局域网裸露的端口：';
+    html+=listeners.map(l=>{
+      if(l&&typeof l==='object'){ const h=l.host?String(l.host)+':':''; const p=l.port!=null?String(l.port):''; return '<code>'+esc(h+p)+'</code>'; }
+      return '<code>'+esc(l)+'</code>';
+    }).join(' ');
+    html+='</div>';
+  }
+  const installed=(rep.detectedTools||[]).filter(t=>t&&t.installed);
+  html+=`<div class="aisub">已检测到的本机 AI 工具（${installed.length}）</div>`;
+  if(!installed.length){ html+='<div class="muted">未检测到已知 AI 工具的配置目录。</div>'; }
+  else{
+    html+='<div class="aigrid">';
+    for(const t of installed){
+      const n=Number(t.sessionCount||0);
+      html+='<div class="aitool">'
+        +`<div class="aitool-name">${esc(t.name||t.id||'未知工具')}</div>`
+        +`<div class="addr">${esc(t.configDir||'')}</div>`
+        +`<div class="aitool-sess">${n>0?esc(n)+' 条会话':'未发现会话日志'}</div>`
+        +'</div>';
+    }
+    html+='</div>';
+  }
+  dash.innerHTML=html;
+}
+function renderAiFindings(rep){
+  const out=document.getElementById('aiFindings');
+  const list=(rep.findings||[]).filter(f=>f&&f.severity!=='ok');
+  if(!list.length){ out.innerHTML='<div class="aisub">风险体检明细</div><div class="muted">未发现需要处理的风险项 🎉</div>'; return; }
+  let html=`<div class="aisub">风险体检明细（${list.length}）</div>`;
+  for(const f of list){
+    const sv=sevClass(f.severity);
+    html+=`<div class="aifind lv-${sv}">`
+      +`<div class="aifind-head"><span class="sevbadge sev-${sv}">${esc(SEV_LABEL[sv]||sv.toUpperCase())}</span>`
+      +`<span class="aifind-tool">${esc(f.tool||'')}</span>`
+      +`<span class="aifind-title">${esc(f.title||'')}</span></div>`
+      +`<div class="aifind-detail">${esc(f.detail||'')}</div>`;
+    if(f.evidence) html+=`<div class="aifind-ev">证据：<code>${esc(f.evidence)}</code></div>`;
+    if(f.remediation) html+=`<div class="aifind-rem"><div>🛡️ 加固建议：${esc(f.remediation)}</div>`
+      +`<button class="copybtn" data-copy="${escAttr(f.remediation)}" onclick="copyRem(this.dataset.copy)">📋 复制建议</button></div>`;
+    html+='</div>';
+  }
+  out.innerHTML=html;
+}
+function renderAiToolPick(){
+  const box=document.getElementById('aiToolPick');
+  if(!box) return;
+  box.innerHTML='<span class="hint">扫描范围：</span>'
+    +AI_TOOL_LABELS.map(([id,label])=>`<label class="aichk"><input type="checkbox" class="ai-tool-chk" value="${escAttr(id)}" /> ${esc(label)}</label>`).join('')
+    +'<span class="hint">（都不勾=扫描全部工具）</span>';
+}
+async function doAiLogScan(){
+  const btn=document.getElementById('aiScanBtn'), hint=document.getElementById('aiScanHint'), out=document.getElementById('aiScanOut');
+  const tools=Array.from(document.querySelectorAll('.ai-tool-chk:checked')).map(x=>x.value);
+  btn.disabled=true; hint.textContent='扫描中…（只读流式处理，可能耗时数十秒）'; out.innerHTML='';
+  try{
+    const body={maxFiles:500};
+    if(tools.length) body.tools=tools;
+    const r=await api('/api/ai-logs/scan',body);
+    hint.textContent='';
+    renderAiScan(r);
+  }catch(e){ hint.textContent=''; out.innerHTML='<div class="err">扫描出错：'+esc(e.message)+'</div>'; }
+  finally{ btn.disabled=false; }
+}
+function renderAiScan(r){
+  const out=document.getElementById('aiScanOut');
+  const st=r.stats||{};
+  const findings=Array.isArray(r.findings)?r.findings:[];
+  const confirmed=findings.filter(f=>f&&f.exposureLevel==='confirmed-uploaded');
+  let html='<div class="aisub">历史会话泄密扫描结果</div><div class="aipills">'
+    +`<span class="sevpill sev-info">状态 ${esc(r.scanState||'?')}</span>`
+    +`<span class="sevpill sev-ok">扫描文件 ${Number(st.filesScanned||0)}</span>`
+    +`<span class="sevpill sev-medium">跳过 ${Number(st.filesSkipped||0)}</span>`
+    +`<span class="sevpill ${findings.length?'sev-high':'sev-ok'}">命中 ${findings.length}</span>`
+    +`<span class="sevpill ${confirmed.length?'sev-critical':'sev-ok'}">已确认上传 ${confirmed.length}</span>`
+    +'</div>';
+  if(r.scanState==='nothing-to-scan') html+='<div class="warn">未发现可扫描的 AI 会话目录（本机可能未安装这些工具，或目录为空）。</div>';
+  else if(r.scanState==='partial') html+='<div class="warn">部分文件被跳过（缺少 zstd 解压器、文件损坏或超限），结果可能不完整。</div>';
+  if(confirmed.length) html+='<div class="aialert">🚨 已确认上传过服务端：以下密钥曾出现在已确认外传的会话日志中，请立即转移资产并作废相关私钥！</div>';
+  if(!findings.length){
+    html+='<div class="muted">未在历史会话中发现明文密钥。</div>';
+  }else{
+    html+='<div class="aihide">为保护密钥，以下仅显示指纹（sha256 前 12 位）、工具、文件路径与行号，绝不展示明文。</div>';
+    const ordered=findings.slice().sort((a,b)=>(a.exposureLevel==='confirmed-uploaded'?0:1)-(b.exposureLevel==='confirmed-uploaded'?0:1));
+    for(const f of ordered){
+      const up=f&&f.exposureLevel==='confirmed-uploaded';
+      html+=`<div class="aifind ${up?'lv-up':'lv-high'}">`
+        +`<div class="aifind-head"><span class="sevbadge ${up?'sev-critical':'sev-high'}">${up?'🚨 已确认上传':'本地 AI 日志'}</span>`
+        +`<span class="aifind-tool">${esc(f.tool||'')}</span>`
+        +`<span class="aifind-title">${esc(f.detail||f.kind||'')}</span></div>`
+        +`<div class="aifind-ev">指纹：<code>${esc(f.fingerprint||'')}</code></div>`
+        +`<div class="aifind-ev">位置：<code>${esc(f.path||'')}${f.tool==='t3'?' · turn item #'+Number(f.line||0):f.tool==='antigravity'?' · step #'+Number(f.line||0):':'+Number(f.line||0)}</code></div>`
+        +'</div>';
+    }
+  }
+  const skipped=Array.isArray(r.skipped)?r.skipped:[];
+  if(skipped.length){
+    html+='<div class="aisub" style="margin-top:12px">跳过摘要</div>';
+    for(const s of skipped) html+=`<div class="reason">· ${esc(s.reason||'')}（${Number(s.count||0)} 个）</div>`;
+  }
+  out.innerHTML=html;
+}
+// ---- 导入金库 ----
+const ing = (id) => document.getElementById(id);
+const ingPanel = ing('p-ingest');
+const ingCandidates = new Map();
+let ingVaultWallets = [];
+let ingBusy = false;
+let ingVaultLoaded = false;
+
+function ingStatus(message, error = false) {
+  const status = ing('ingStatus');
+  status.textContent = message;
+  status.className = error ? 'err' : 'hint';
+}
+
+async function ingRun(work) {
+  if (ingBusy) return;
+  ingBusy = true;
+  ingPanel.setAttribute('aria-busy', 'true');
+  ing('ingFiles').disabled = true;
+  ing('ingChains').disabled = true;
+  for (const button of ingPanel.querySelectorAll('[data-ing-action]')) button.disabled = true;
+  ing('ingAccounts').disabled = ing('ingMode').disabled = true;
+  ingStatus('');
+  try {
+    await work();
+  } catch (error) {
+    ingStatus(error.message || '操作失败', true);
+  } finally {
+    ingBusy = false;
+    ingPanel.removeAttribute('aria-busy');
+    ingRender();
+    if (ingParsePending) ingScheduleParse();
+  }
+}
+
+function ingAdd(candidates) {
+  for (const candidate of candidates) {
+    if (ingCandidates.has(candidate.id)) continue;
+    const duplicate = !candidate.fragment && Array.from(ingCandidates.values()).find(c => c.fingerprint === candidate.fingerprint &&
+      c.kind === candidate.kind && c.addresses.eth === candidate.addresses.eth);
+    if (duplicate) ingCandidates.delete(duplicate.id);
+    ingCandidates.set(candidate.id, { ...duplicate, ...candidate, label: duplicate?.label ?? candidate.label });
+    if (ingCandidates.size > 300) ingCandidates.delete(ingCandidates.keys().next().value);
+  }
+}
+
+async function ingParseText() {
+  const field = ing('ingText');
+  const text = field.value;
+  if (!text.trim()) return 0;
+  const { candidates } = await api('/api/ingest/parse', { text });
+  if (field.value === text && candidates.length) field.value = '';
+  ingAdd(candidates);
+  return candidates.length;
+}
+
+function ingFileData(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(new Error('无法读取文件'));
+    reader.readAsDataURL(file);
+  });
+}
+
+const ingEmptyResult = '没认出词或私钥；乱序/错字点「编辑」手调';
+const ingChainTimeout = '部分链已跳过，点「找钱」可重试';
+const ingImageExtension = /\.(png|jpe?g|webp|heic)$/i;
+const ingImageTypes = { 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp', 'image/heic':'heic' };
+const ingIsImage = file => file.type.startsWith('image/') || ingImageExtension.test(file.name);
+let ingAutoTimer;
+let ingParsePending = false;
+let ingFailedImages = [];
+
+async function ingShowTextResult() {
+  const count = await ingParseText();
+  ingStatus(count ? '识别到 ' + count + ' 条候选' : ingEmptyResult);
+}
+
+function ingSyncParse() {
+  const text = ing('ingText').value.trim();
+  ingDrop.querySelector('[data-ing-action=parse]').disabled = ingBusy || !text;
+  return text;
+}
+
+function ingScheduleParse() {
+  const text = ingSyncParse();
+  clearTimeout(ingAutoTimer);
+  ingParsePending = false;
+  if (text.split(/\s+/).length < 12 && !/\b0x[a-f0-9]{64}\b/i.test(text)) return;
+  ingAutoTimer = setTimeout(() => {
+    if (!ingPanel.classList.contains('on')) return;
+    if (ingBusy) ingParsePending = true;
+    else ingRun(ingShowTextResult);
+  }, 300);
+}
+
+const ingDrop = ing('ingDrop');
+function ingSetText(text) {
+  const field = ing('ingText');
+  field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
+  field.focus();
+  ingScheduleParse();
+}
+
+function ingParseFiles(files) {
+  return ingRun(async () => {
+    let count = 0;
+    let imageIndex = 0;
+    const imageCount = files.filter(ingIsImage).length;
+    const errors = [];
+    const failed = [];
+    const progress = ing('ingProgress');
+    const status = ing('ingOcrStatus');
+    const thumb = ing('ingOcrThumb');
+    if (imageCount) {
+      ingFailedImages = [];
+      ing('ingOcrError').hidden = true;
+      progress.max = imageCount;
+      progress.value = 0;
+      progress.hidden = status.hidden = false;
+    }
+    for (const [index, file] of files.entries()) {
+      const image = ingIsImage(file);
+      try {
+        let name = file.name;
+        if (image) {
+          ing('ingOcrLabel').textContent = '识图 ' + ++imageIndex + '/' + imageCount + '…';
+          if (!ingImageExtension.test(name) && ingImageTypes[file.type]) name = '粘贴图片.' + ingImageTypes[file.type];
+          if (!ingImageExtension.test(name)) throw new Error('图片格式不受支持');
+        } else if (!/\.(txt|md|csv|json)$/i.test(name)) throw new Error('格式不受支持');
+        if (file.size > (image ? 9 : 8) * 1024 * 1024 - (image ? 1024 : 0)) throw new Error('文件超过大小上限');
+        const dataBase64 = await ingFileData(file);
+        const previewMime = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }
+          [name.split('.').at(-1).toLowerCase()];
+        if (image && previewMime) {
+          thumb.src = 'data:' + previewMime + ';base64,' + dataBase64;
+          thumb.hidden = false;
+        }
+        const { candidates, ocrLines } = await api('/api/ingest/parse-asset', {
+          name, kind: image ? 'image' : 'text', dataBase64,
+        });
+        ingAdd(candidates);
+        count += candidates.length;
+        if (image && candidates.length === 0) {
+          errors.push(ocrLines > 0
+            ? '图 ' + (index + 1) + '：OCR 读到 ' + ocrLines + ' 行字，但没拼出完整的 12/24 词助记词（可能被遮挡/漏词/词表外的词）'
+            : '图 ' + (index + 1) + '：没读到文字（截图太模糊或太小），截近亮些再试');
+        }
+      } catch (error) {
+        if (image) failed.push(file);
+        errors.push('文件 ' + (index + 1) + '：' + error.message);
+      } finally {
+        if (image) {
+          thumb.removeAttribute('src');
+          thumb.hidden = true;
+          progress.value = imageIndex;
+        }
+      }
+    }
+    if (imageCount) {
+      progress.hidden = status.hidden = true;
+      ingFailedImages = failed;
+      ing('ingOcrError').hidden = !failed.length;
+    }
+    ingStatus([count ? '识别到 ' + count + ' 条候选' : errors.length === files.length ? '' : ingEmptyResult, ...errors]
+      .filter(Boolean).join('；'), errors.length > 0);
+  });
+}
+
+function ingHandlePaste(event) {
+  if (!ingPanel.classList.contains('on') || event.defaultPrevented) return;
+  const editable = 'input, textarea, select, [contenteditable]:not([contenteditable=false])';
+  if ([event.target, document.activeElement].some(el => el instanceof Element &&
+    el !== ing('ingText') && el.closest(editable))) return;
+  const clipboard = event.clipboardData;
+  const files = Array.from(clipboard?.items || [])
+    .filter(item => item.type.startsWith('image/')).map(item => item.getAsFile()).filter(Boolean);
+  if (files.length) {
+    event.preventDefault();
+    if (ingBusy) ingStatus('当前操作进行中，请稍后粘贴图片。');
+    else ingParseFiles(files);
+    return;
+  }
+  const text = clipboard?.getData('text/plain');
+  if (text) {
+    event.preventDefault();
+    ingSetText(text);
+  }
+}
+
+async function ingReadClipboard() {
+  try {
+    const items = await navigator.clipboard.read();
+    if (!ingPanel.classList.contains('on')) return;
+    const images = [];
+    for (const item of items) {
+      const type = item.types.find(type => type.startsWith('image/'));
+      if (type) images.push(new File([await item.getType(type)], '粘贴图片', { type }));
+    }
+    if (images.length) {
+      if (ingBusy) ingStatus('当前操作进行中，请稍后粘贴图片。');
+      else await ingParseFiles(images);
+      return;
+    }
+    const texts = [];
+    for (const item of items) {
+      if (item.types.includes('text/plain')) texts.push(await (await item.getType('text/plain')).text());
+    }
+    if (texts.some(Boolean)) { ingSetText(texts.join('\n')); return; }
+  } catch {
+    // Keyboard paste remains available when clipboard permission is denied.
+  }
+  ingStatus('没读到剪贴板，直接按 ⌘V 粘贴就行');
+}
+
+ingDrop.addEventListener('paste', ingHandlePaste);
+document.addEventListener('paste', ingHandlePaste);
+ing('ingText').addEventListener('input', ingScheduleParse);
+ingDrop.addEventListener('click', event => {
+  if (!event.target.closest('button, input')) ing('ingText').focus();
+});
+ing('ingFiles').addEventListener('change', event => {
+  const files = Array.from(event.target.files);
+  event.target.value = '';
+  if (files.length) ingParseFiles(files);
+});
+function ingDragState(active) {
+  ingDrop.classList.toggle('over', active);
+  ing('ingDragHint').hidden = !active;
+}
+ingDrop.addEventListener('dragover', event => {
+  if (!Array.from(event.dataTransfer.types).includes('Files')) return;
+  event.preventDefault();
+  ingDragState(true);
+});
+ingDrop.addEventListener('dragleave', event => {
+  if (!ingDrop.contains(event.relatedTarget)) ingDragState(false);
+});
+ingDrop.addEventListener('drop', event => {
+  event.preventDefault();
+  ingDragState(false);
+  if (ingBusy) { ingStatus('当前操作进行中，请稍后拖入文件。'); return; }
+  const files = Array.from(event.dataTransfer.files);
+  if (files.length) ingParseFiles(files);
+});
+
+const ING_CHAINS = {
+  eth: 'ETH', btcSegwit: 'BTC · SegWit', btcNested: 'BTC · Nested',
+  btcTaproot: 'BTC · Taproot', btcLegacy: 'BTC · Legacy', sol: 'SOL', cosmos: 'COSMOS',
+};
+const ingShort = (address) => address.length > 24 ? address.slice(0, 12) + '…' + address.slice(-7) : address;
+const ingKind = (candidate) => candidate.kind === 'mnemonic' ? '助记词' : '私钥';
+const ingButton = (label, action, id, disabled = false, className = 'copybtn') =>
+  `<button class="${className}" data-ing-action="${action}" data-id="${escAttr(id)}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+
+function ingAddresses(addresses, abbreviated) {
+  return Object.entries(addresses).filter(([, address]) => address).map(([key, address]) =>
+    `<div class="bal"><span>${esc(ING_CHAINS[key] || key)}</span>
+      <span class="addr" title="${escAttr(address)}">${esc(abbreviated ? ingShort(address) : address)}</span>
+      ${abbreviated ? '' : ingButton('复制', 'copy', address)}</div>`).join('');
+}
+
+function ingErrors(errors, chains = []) {
+  if (!errors.length) return '';
+  const groups = new Map();
+  for (const error of errors) {
+    const key = error.chain || '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(error);
+  }
+  const summaries = Array.from(groups, ([chain, failures]) => {
+    const reasons = [...new Set(failures.map(e => e.message))];
+    const label = chain ? chain.toUpperCase() + ' ' : '';
+    return label + failures.length + (chain ? ' 条失败' : ' 项查询提示') +
+      (reasons.length === 1 ? '：' + reasons[0] : '');
+  });
+  for (const chain of chains) {
+    if (!groups.has(chain)) summaries.push(chain.toUpperCase() + ' 0');
+  }
+  if (errors.some(error => /超时|timed?\s*out|timeout/i.test(error.message))) {
+    summaries.unshift(ingChainTimeout);
+  }
+  return `<details class="reason"><summary>${esc(summaries.join('、'))}</summary>${Array.from(groups, ([chain, failures]) =>
+    `<div><b>${esc(chain.toUpperCase() || '查询提示')}</b>${failures.map(e =>
+      `<div>${esc([e.address && ingShort(e.address), e.message].filter(Boolean).join(' · '))}</div>`).join('')}</div>`).join('')}</details>`;
+}
+
+function ingHits(result, stage, chains) {
+  if (!result) return '';
+  const hits = result.hits.map(h => `<tr>
+    <td class="addr" title="${escAttr(h.address)}">${esc(ingShort(h.address))}</td>
+    <td>${h.index}</td><td>${esc(h.variant)}</td><td>${esc(h.chain)}</td>
+    <td>${esc(h.symbol)}</td><td>${esc(h.amount)}${h.usd == null ? '' : ' (' + money(h.usd) + ')'}</td>
+    </tr>`).join('');
+  const errors = result.errors || [];
+  const status = result.hasMoney
+    ? stage === 'quick' ? '快筛命中，待深度确认'
+      : '有资金 ✓' + (result.totalUsd == null ? '' : '（' + money(result.totalUsd) + '）')
+    : '没发现余额' + (errors.length ? '（部分查询未完成）' : '');
+  return `<div class="reason ${result.hasMoney ? 'ing-funded' : ''}">${status}</div>`
+    + (hits ? `<div class="ing-table"><table><thead><tr><th>地址</th><th>序号</th><th>路径变体</th>
+      <th>链</th><th>币</th><th>数量（金额）</th></tr></thead><tbody>${hits}</tbody></table></div>` : '')
+    + ingErrors(errors, chains);
+}
+
+function ingCard(candidate, canMerge) {
+  const c = candidate;
+  const address = Object.values(c.addresses).find(Boolean);
+  const hitChains = [...new Set(c.result?.hits.map(hit => hit.chain) || [])];
+  const type = c.scrambled ? '乱序' : c.fragment ? '分片 · ' + c.wordCount + '词' : c.wordCount ? c.wordCount + '词' : ingKind(c);
+  const checked = c.probeStage === 'full' && Boolean(c.result);
+  const canImport = !c.fragment && !c.scrambled && !c.imported;
+  const action = c.scrambled ? 'recover' : checked && !c.recoverRequested ? 'import' : 'probe';
+  const label = c.scrambled ? '还原' : checked && !c.recoverRequested ? '入库' : '找钱';
+  const asset = c.result?.hasMoney ? (c.result.totalUsd == null ? '有资产' : money(c.result.totalUsd))
+    : checked ? (c.result.errors.length ? '部分未查完' : '无余额') : '待查';
+  const secondary = [
+    ingButton('编辑', 'edit', c.id, ingBusy, 'ing-secondary'),
+    canMerge && c.kind === 'mnemonic' && !c.fragment ? ingButton('合并', 'merge', c.id, ingBusy, 'ing-secondary') : '',
+    c.kind === 'mnemonic' && !c.fragment && !c.scrambled
+      ? ingButton('还原', 'recover', c.id, ingBusy, 'ing-secondary') : '',
+    canImport && action !== 'import' ? ingButton('入库', 'import', c.id, ingBusy, 'ing-secondary') : '',
+    checked && action !== 'probe' ? ingButton('找钱', 'probe', c.id, ingBusy, 'ing-secondary') : '',
+    ingButton('忽略', 'ignore', c.id, ingBusy, 'ing-ignore'),
+  ].join('');
+  return `<article class="wallet ${c.result?.hasMoney ? 'ing-funded-card' : ''}">
+    <div class="ing-candidate-top">
+      <b class="ing-type">${esc(type)}</b>
+      <input type="text" data-ing-label="${escAttr(c.id)}" maxlength="160" autocomplete="off"
+        aria-label="备注" placeholder="备注" value="${escAttr(c.label || '')}" />
+      <span class="hint ${c.result?.hasMoney ? 'ing-funded' : ''}">${esc(asset)}</span>
+    </div>
+    <div class="ing-candidate-meta">
+      <code>${esc(c.fingerprint)}</code>
+      ${address ? ingButton(esc(ingShort(address)), 'copy', address, ingBusy, 'addr') : ''}
+      ${hitChains.length ? '<span>命中 ' + esc(hitChains.join('、')) + '</span>' : ''}
+      ${c.recoveredBy ? '<span>' + esc(c.recoveredBy) + '</span>' : ''}
+    </div>
+    ${address ? `<details class="reason"><summary>全部地址</summary>${ingAddresses(c.addresses, true)}</details>` : ''}
+    ${ingHits(c.result, c.probeStage, c.probeChains)}
+    <div class="ing-candidate-actions">
+      ${c.imported ? '<span class="hint">已处理入库</span>' :
+        c.fragment ? (canMerge ? ingButton('合并', 'merge', c.id, ingBusy, 'ing-primary') : '<span class="hint">等待其他分片</span>') :
+          ingButton(label, action, c.id, ingBusy, 'ing-primary')}
+      <div class="ing-candidate-desktop">${secondary}</div>
+      <details class="ing-candidate-mobile"><summary>更多</summary><div class="ing-candidate-actions">${secondary}</div></details>
+    </div><div class="ing-editor"></div>
+  </article>`;
+}
+
+function ingRender() {
+  ing('ingFiles').disabled = ingBusy;
+  ing('ingChains').disabled = ingBusy;
+  ing('ingAccounts').disabled = ing('ingMode').disabled = ingBusy;
+  for (const button of ingPanel.querySelectorAll('[data-ing-action]')) {
+    if (button.closest('#ingCandidates')) continue;
+    button.disabled = ingBusy;
+  }
+  ingSyncParse();
+  const candidates = [...ingCandidates.values()];
+  const canMerge = candidates.filter(candidate => candidate.kind === 'mnemonic').length >= 2;
+  ing('ingEmpty').hidden = candidates.length > 0;
+  ing('ingCandidateSection').hidden = candidates.length === 0;
+  ing('ingCandidates').innerHTML = candidates.map(c => ingCard(c, canMerge)).join('');
+}
+
+ing('ingCandidates').addEventListener('input', (event) => {
+  const candidate = ingCandidates.get(event.target.dataset.ingLabel);
+  if (candidate) candidate.label = event.target.value;
+});
+
+function ingEdit(candidate, editor, toggle) {
+  if (editor.childElementCount) {
+    editor.replaceChildren();
+    toggle.textContent = '编辑';
+    return;
+  }
+  return ingOpenEditor(candidate, editor, toggle);
+}
+
+async function ingOpenEditor(candidate, editor, toggle) {
+  // Keep plaintext out of HTML attributes and the candidate list.
+  toggle.disabled = true;
+  try {
+    const { secret } = await apiGet('/api/ingest/candidate/' + encodeURIComponent(candidate.id));
+    if (!editor.isConnected || !ingPanel.classList.contains('on')) return;
+    toggle.textContent = '收起编辑';
+    const body = document.createElement('div');
+    body.className = 'ing-chips';
+    const save = document.createElement('button');
+    save.className = 'copybtn';
+    save.textContent = '保存并重算地址';
+    const error = document.createElement('div');
+    error.className = 'err';
+    error.setAttribute('role', 'status');
+    let edited;
+    if (candidate.kind === 'mnemonic') {
+      const field = document.createElement('textarea');
+      field.autocomplete = 'off';
+      field.spellcheck = false;
+      field.setAttribute('aria-label', '粘贴正确顺序的助记词');
+      field.value = secret;
+      const readWords = () => field.value.trim().split(/\s+/).filter(Boolean);
+      editor.append(field);
+      let selected = -1;
+      const swap = (words, a, b) => {
+        [words[a], words[b]] = [words[b], words[a]];
+        field.value = words.join(' ');
+        selected = -1;
+        paint();
+      };
+      function paint() {
+        body.replaceChildren();
+        const words = readWords();
+        if (words.length > 24) return;
+        words.forEach((word, index) => {
+          const group = document.createElement('span');
+          const chip = document.createElement('button');
+          chip.className = 'copybtn';
+          chip.textContent = (index + 1) + ' ' + word;
+          chip.setAttribute('aria-pressed', String(index === selected));
+          chip.onclick = () => {
+            if (selected >= 0 && selected !== index) swap(words, selected, index);
+            else { selected = index === selected ? -1 : index; paint(); }
+          };
+          group.append(chip);
+          for (const [offset, glyph, label] of [[-1, '↑', '前移'], [1, '↓', '后移']]) {
+            const move = document.createElement('button');
+            move.className = 'copybtn';
+            move.textContent = glyph;
+            move.setAttribute('aria-label', '第 ' + (index + 1) + ' 词' + label);
+            move.disabled = index + offset < 0 || index + offset >= words.length;
+            move.onclick = () => swap(words, index, index + offset);
+            group.append(move);
+          }
+          body.append(group);
+        });
+      }
+      field.addEventListener('input', () => { selected = -1; paint(); });
+      paint();
+      edited = () => field.value;
+    } else {
+      const field = document.createElement('textarea');
+      field.autocomplete = 'off';
+      field.spellcheck = false;
+      field.setAttribute('aria-label', '编辑私钥');
+      field.value = secret;
+      body.append(field);
+      edited = () => field.value;
+    }
+    save.onclick = async () => {
+      if (ingBusy) return;
+      ingBusy = true;
+      save.disabled = true;
+      error.textContent = '';
+      try {
+        const updated = await api('/api/ingest/edit', { id: candidate.id, secret: edited() });
+        ingCandidates.set(updated.id, { ...updated, label: candidate.label });
+        ingBusy = false;
+        ingRender();
+        ingStatus(updated.fragment ? '已保存分片' :
+          updated.scrambled ? '已保存词序，BIP39 校验仍未通过。' : '已更新地址和指纹');
+      } catch (failure) {
+        error.textContent = failure.message;
+      } finally {
+        ingBusy = false;
+        save.disabled = false;
+      }
+    };
+    editor.append(body, save, error);
+  } catch (error) {
+    ingStatus(error.message, true);
+  } finally {
+    toggle.disabled = ingBusy;
+  }
+}
+
+async function ingRecover(candidate) {
+  const result = await api('/api/ingest/recover', { id: candidate.id });
+  const variants = result.candidates.filter(c => !c.scrambled);
+  ingAdd(variants.map(c => ({ ...c, label: candidate.label })));
+  return variants.map(c => ingCandidates.get(c.id)).filter(Boolean);
+}
+
+async function ingMerge() {
+  await ingParseText();
+  const ids = [...ingCandidates.values()].filter(c => c.kind === 'mnemonic').map(c => c.id);
+  if (ids.length < 2) { ingStatus('没有可合并的分片'); return; }
+  const { candidates } = await api('/api/ingest/merge', { ids });
+  ingAdd(candidates);
+  ingStatus(candidates.length
+    ? '合并出 ' + candidates.length + ' 条新候选（' + [...new Set(candidates.map(c => c.source))].join('；') + '）'
+    : '没有可合并的分片');
+}
+
+const ingRecoveryHelp = '没试出可校验的词序，请用「编辑」手动粘贴正确顺序';
+const ingNoFundedOrder = '没找到有余额的词序，请用「编辑」手动粘贴正确顺序或核对词数';
+const ING_QUICK_CHAINS = ['ethereum', 'bsc', 'zksync', 'polygon'];
+const ING_VAULT_ADDRESS_KEYS = { btc: 'btcSegwit', sol: 'sol', cosmos: 'cosmos' };
+const ingSelectedChains = () => Array.from(ing('ingChains').querySelectorAll('input:checked'), input => input.value);
+const ingCommonChains = [...ING_QUICK_CHAINS, 'cosmos'];
+function ingChainSummary() {
+  const chains = ingSelectedChains();
+  const common = chains.length === ingCommonChains.length && ingCommonChains.every(chain => chains.includes(chain));
+  const evm = chains.length === 9 && chains.every(chain => !Object.hasOwn(ING_VAULT_ADDRESS_KEYS, chain));
+  const all = chains.length === 12;
+  const accounts = ing('ingAccounts').value || '—';
+  const mode = ing('ingMode').value === 'fast' ? '快' : '全';
+  const title = common ? 'EVM常用(4)+Cosmos' : evm ? '全EVM' : all ? '全12链' : chains.length + ' 条链';
+  ing('ingChainSummary').textContent = title + ' · ' + accounts + '户 · ' + mode;
+  for (const button of ing('ingChains').querySelectorAll('[data-ing-preset]')) {
+    button.setAttribute('aria-pressed', String({ common, evm, all }[button.dataset.ingPreset]));
+  }
+}
+ing('ingChains').addEventListener('input', ingChainSummary);
+
+
+ing('ingChains').addEventListener('click', (event) => {
+  const preset = event.target.closest('[data-ing-preset]')?.dataset.ingPreset;
+  if (!preset) return;
+  for (const input of ing('ingChains').querySelectorAll('input')) {
+    input.checked = preset === 'all' ||
+      (preset === 'evm' && !Object.hasOwn(ING_VAULT_ADDRESS_KEYS, input.value)) ||
+      (preset === 'common' && ingCommonChains.includes(input.value));
+  }
+  ingChainSummary();
+});
+
+function ingProbeSettings() {
+  const input = ing('ingAccounts');
+  if (!input.value || !input.checkValidity()) throw new Error('请输入 1–50 的整数账户数');
+  const mode = ing('ingMode').value;
+  const chains = ingSelectedChains();
+  if (mode === 'fast' && !chains.length) throw new Error('请至少勾选一条查询链');
+  return { accounts: Number(input.value), mode, variants: ['standard', 'ledger'], chains: chains.length ? chains : undefined };
+}
+
+async function ingProbe(candidates, settings, stage = 'full', prefix = '') {
+  const batchSize = 300;
+  const failures = [];
+  for (let start = 0; start < candidates.length; start += batchSize) {
+    const batch = candidates.slice(start, start + batchSize);
+    ingStatus(prefix + '找钱进度 ' + (start + batch.length) + ' / ' + candidates.length + '（每批最多 2 分钟）');
+    let byId = new Map();
+    try {
+      const { results } = await api('/api/ingest/probe', { ...settings, stage, ids: batch.map(c => c.id) });
+      byId = new Map(results.map(result => [result.id, result]));
+    } catch {
+      // The batch can fail as a whole, while successful quick hits still remain visible.
+    }
+    for (const candidate of batch) {
+      const result = byId.get(candidate.id);
+      if (result || stage === 'quick' || candidate.probeStage !== 'quick') {
+        candidate.result = result;
+        candidate.probeStage = stage;
+        if (result && stage === 'full') candidate.recoverRequested = false;
+        candidate.probeChains = stage === 'quick'
+          ? settings.chains?.filter(chain => ING_QUICK_CHAINS.includes(chain))
+          : settings.mode === 'fast' ? settings.chains : undefined;
+      }
+      if (!result) failures.push(candidate.fingerprint + ' 查余额失败');
+    }
+    ingRender();
+  }
+  return failures;
+}
+
+async function ingProbeOrders(candidates, settings) {
+  if (!candidates.length) return [ingNoFundedOrder];
+  ingRender();
+  const quickChains = settings.chains?.filter(chain => ING_QUICK_CHAINS.includes(chain)) || [];
+  if (!quickChains.length) {
+    const failures = await ingProbe(candidates, settings, 'full', '检查 ' + candidates.length + ' 种词序… ');
+    if (!candidates.some(ingConfirmedMoney)) failures.unshift(ingNoFundedOrder);
+    return failures;
+  }
+  const failures = await ingProbe(candidates, settings, 'quick',
+    '快筛 ' + candidates.length + ' 种词序（' + quickChains.length + ' 条链、最多前 5 个账户）… ');
+  const funded = candidates.filter(c => c.result?.hasMoney);
+  if (!funded.length) {
+    failures.unshift(ingNoFundedOrder);
+    if (candidates.some(c => c.result?.errors.length)) failures.push('部分链查询未完成');
+    return failures;
+  }
+  failures.push(...await ingProbe(funded, settings, 'full', '命中 ' + funded.length + ' 条，深度扫描… '));
+  return failures;
+}
+
+async function ingRecoverAndProbe(candidate, settings) {
+  ingStatus('正在尝试还原词序…');
+  const orders = await ingRecover(candidate);
+  if (!candidate.scrambled && !orders.some(c => c.id === candidate.id)) orders.push(candidate);
+  return ingProbeOrders(orders, settings);
+}
+
+const ingConfirmedMoney = c => c.probeStage === 'full' && c.result?.hasMoney;
+
+async function ingConfirmImport(candidates, auto = false) {
+  const choices = candidates.filter(c => !c.fragment && !c.scrambled && !c.imported);
+  if (!choices.length) return;
+  const dialog = ing('ingConfirm');
+  const list = ing('ingConfirmItems');
+  const confirmButton = ing('ingConfirmWrite');
+  list.innerHTML = choices.map(c => `<div class="ing-choice"><label>
+    <input type="checkbox" value="${escAttr(c.id)}" ${!auto || ingConfirmedMoney(c) ? 'checked' : ''} />
+    <span>${ingKind(c)} · ${esc(c.fingerprint)}${c.addresses.eth ? ' · ' + esc(ingShort(c.addresses.eth)) : ''}
+      ${ingConfirmedMoney(c) ? ' · 有资金 ✓' : c.result?.hasMoney ? ' · 快筛命中，待深度确认' : ''}</span></label>
+    <input type="text" aria-label="入库备注" placeholder="备注（可选）" maxlength="160"
+      autocomplete="off" value="${escAttr(c.label || '')}" /></div>`).join('');
+  const selected = () => Array.from(list.querySelectorAll('input:checked')).map(input => ({
+    id: input.value, label: input.closest('.ing-choice').querySelector('input[type=text]').value.trim(),
+  }));
+  list.onchange = () => { confirmButton.disabled = selected().length === 0; };
+  list.onchange();
+  dialog.returnValue = '';
+  await new Promise(resolve => {
+    dialog.addEventListener('close', resolve, { once: true });
+    dialog.showModal();
+  });
+  const items = selected();
+  list.replaceChildren();
+  if (dialog.returnValue !== 'write' || !items.length) return;
+  const { written, writtenLabels, skipped, wallets } = await api('/api/ingest/import', { items, confirm: true });
+  for (const { id, label } of items) {
+    const candidate = ingCandidates.get(id);
+    if (candidate) Object.assign(candidate, { imported: true, label });
+  }
+  ingRenderVault(wallets);
+  ingStatus('已写入 ' + written + ' 条' + (written ? '（' + writtenLabels.join('、') + '）' : '') +
+    (skipped ? '，跳过重复候选 ' + skipped + ' 条' : ''));
+}
+
+async function ingAuto() {
+  const settings = ingProbeSettings();
+  await ingParseText();
+  if (!ingCandidates.size) { ingStatus('没有候选，请粘贴文字或添加文件。'); return; }
+  const failures = [];
+  const recovered = new Set();
+  let noOrder = false;
+  for (const candidate of [...ingCandidates.values()]) {
+    if (candidate.scrambled || candidate.recoverRequested) {
+      ingStatus('正在尝试还原词序…');
+      try {
+        const variants = await ingRecover(candidate);
+        for (const variant of variants) recovered.add(variant.id);
+        noOrder ||= variants.length === 0;
+      }
+      catch { failures.push(candidate.fingerprint + ' 还原失败'); }
+    }
+  }
+  const candidates = [...ingCandidates.values()].filter(c => !c.fragment && !c.scrambled && !c.imported);
+  if (!candidates.length && !noOrder && [...ingCandidates.values()].some(c => c.fragment && !c.imported)) {
+    ingStatus('请先合并助记词分片');
+    return;
+  }
+  const orders = candidates.filter(c => recovered.has(c.id) || c.recoveredBy);
+  const regular = candidates.filter(c => !recovered.has(c.id) && !c.recoveredBy);
+  if (noOrder) failures.push(ingNoFundedOrder);
+  failures.push(...await ingProbe(regular, settings));
+  if (orders.length) failures.push(...await ingProbeOrders(orders, settings));
+  const funded = candidates.filter(ingConfirmedMoney).length;
+  ingStatus('找到 ' + funded + ' 条有资金的候选。' + [...new Set(failures)].join('；'), failures.length > 0);
+  await ingConfirmImport(candidates, true);
+}
+
+function ingRenderVault(wallets) {
+  ingVaultWallets = wallets;
+  ing('ingVault').innerHTML = wallets.length ? wallets.map(wallet =>
+    `<div class="wallet ing-vault-entry"><div class="top"><b>${esc(wallet.label)}</b><span class="hint">${ingKind(wallet)}</span></div>
+      ${ingButton('改名', 'rename', wallet.id, ingBusy)}
+      ${ingButton('查所选链', 'vaultScan', wallet.id, ingBusy)}
+      ${ingAddresses(wallet.addresses, false)}<div class="ing-vault-scan" aria-live="polite"></div></div>`).join('') : '<p class="hint">金库还空着，先导入第一组钱包吧</p>';
+}
+
+async function ingScanVaultWallet(wallet, output) {
+  const chains = ingSelectedChains();
+  if (!chains.length) throw new Error('请至少勾选一条查询链');
+  const addresses = [...new Set(chains.map(chain => wallet.addresses[ING_VAULT_ADDRESS_KEYS[chain] || 'eth']).filter(Boolean))];
+  if (!addresses.length) {
+    output.textContent = '该钱包没有所选链的已存地址';
+    return;
+  }
+  output.textContent = '正在查询余额…';
+  try {
+    const { reports } = await api('/api/scan', { addresses, chains });
+    const balances = reports.flatMap(({ chainName, balances }) => balances.filter(b => b.amount > 0).map(b =>
+      `<div class="bal"><span>${esc(chainName)} · ${esc(b.symbol)}</span><span>${esc(b.amount)}</span></div>`)).join('');
+    const errors = reports.filter(report => report.error).map(report => ({
+      chain: report.chainKey, address: report.address,
+      message: report.error.includes('数据源不可达') ? '数据源不可达' : '链查询失败',
+    }));
+    output.innerHTML = (balances || `<div class="hint">没发现余额${errors.length ? '（部分查询未完成）' : ''}</div>`) + ingErrors(errors);
+  } catch (error) {
+    output.textContent = '查询失败';
+    throw error;
+  }
+}
+
+function ingLoadVault() {
+  return ingRun(async () => {
+    const { wallets } = await apiGet('/api/vault');
+    ingRenderVault(wallets);
+    const gasStation = wallets.find(wallet => wallet.gasStation);
+    if (gasStation?.addresses.eth) ingRenderGas({ address: gasStation.addresses.eth });
+    ingVaultLoaded = true;
+  });
+}
+
+function ingRenderGas({ address, balances }) {
+  ing('ingGas').innerHTML = address
+    ? `<div class="bal"><span class="addr">${esc(address)}</span>${ingButton('复制', 'copy', address)}</div>`
+      + (balances ? balances.length ? balances.map(b =>
+        `<div class="bal"><span>${esc(b.chain)} · ${esc(b.symbol)}</span><span>${esc(b.amount)}</span></div>`).join('')
+        : '<span class="hint">没发现余额</span>' : '')
+    : '<button data-ing-action="gasCreate">创建 Gas 站</button>';
+}
+
+async function ingExport() {
+  const data = await apiGet('/api/vault/addresses');
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'reclaim-watch-only.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let ingUndoTimer;
+const ingIgnored = new Map();
+function ingDismissUndo() {
+  clearTimeout(ingUndoTimer);
+  ingIgnored.clear();
+  ing('ingUndoToast').hidden = true;
+}
+function ingIgnore(candidate) {
+  ingCandidates.delete(candidate.id);
+  ingIgnored.set(candidate.id, candidate);
+  clearTimeout(ingUndoTimer);
+  ingUndoTimer = setTimeout(ingDismissUndo, 5000);
+  ing('ingUndoToast').hidden = false;
+}
+function ingUndo() {
+  for (const candidate of ingIgnored.values()) {
+    if (!ingCandidates.has(candidate.id)) ingCandidates.set(candidate.id, candidate);
+  }
+  ingDismissUndo();
+}
+
+ingPanel.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-ing-action]');
+  if (!button || ingBusy) return;
+  const { ingAction, id } = button.dataset;
+  const candidate = ingCandidates.get(id);
+  if (ingAction === 'edit' && candidate) {
+    return ingEdit(candidate, button.closest('article').querySelector('.ing-editor'), button);
+  }
+  if (ingAction === 'vault') return ingLoadVault();
+  if (ingAction === 'pick') return ing('ingFiles').click();
+  if (ingAction === 'clipboard') return ingReadClipboard();
+  if (ingAction === 'retryOcr') return ingParseFiles(ingFailedImages);
+  if (ingAction === 'parse') {
+    clearTimeout(ingAutoTimer);
+    ingParsePending = false;
+  }
+  const actions = {
+    parse: ingShowTextResult,
+    auto: ingAuto,
+    merge: ingMerge,
+    recover: async () => {
+      const variants = await ingRecover(candidate);
+      if (variants.length && !candidate.scrambled) candidate.recoverRequested = true;
+      ingStatus(variants.length ? '找到 ' + variants.length + ' 种通过校验的词序，请用找钱或手动核对词序。' : ingRecoveryHelp);
+    },
+    probe: async () => {
+      const settings = ingProbeSettings();
+      const failures = candidate.scrambled || candidate.recoverRequested
+        ? await ingRecoverAndProbe(candidate, settings)
+        : await ingProbe([candidate], settings);
+      ingStatus(failures.length ? failures.join('；') : '扫描完成', failures.length > 0);
+    },
+    import: () => ingConfirmImport([candidate]),
+    vaultScan: () => ingScanVaultWallet(ingVaultWallets.find(wallet => wallet.id === id),
+      button.closest('.wallet').querySelector('.ing-vault-scan')),
+    rename: async () => {
+      const previous = button.closest('.wallet').querySelector('.top b').textContent;
+      const label = prompt('填写新的钱包备注（1–160 字）', previous);
+      if (label === null) return;
+      const { wallets } = await api('/api/vault/rename', { id, label });
+      ingRenderVault(wallets);
+      const gasStation = wallets.find(wallet => wallet.gasStation);
+      ingRenderGas({ address: gasStation?.addresses.eth });
+      ingStatus('已改名为 ' + wallets.find(wallet => wallet.id === id).label);
+    },
+    ignore: () => ingIgnore(candidate),
+    undo: ingUndo,
+    clear: () => {
+      ingCandidates.clear();
+      ingDismissUndo();
+    },
+    copy: async () => { await navigator.clipboard.writeText(id); ingStatus('已复制地址'); },
+    export: ingExport,
+    gasRefresh: async () => { ingRenderGas(await apiGet('/api/gas')); },
+    gasCreate: async () => {
+      if (!confirm('创建一个新钱包并写入加密金库？')) return;
+      ingRenderGas(await api('/api/gas/create', {}));
+      ingRenderVault((await apiGet('/api/vault')).wallets);
+      ingVaultLoaded = true;
+    },
+  };
+  if (Object.hasOwn(actions, ingAction)) ingRun(actions[ingAction]);
+});
+
+function ingCloseEditors() {
+  for (const editor of ingPanel.querySelectorAll('.ing-editor')) editor.replaceChildren();
+  for (const button of ingPanel.querySelectorAll('[data-ing-action="edit"]')) button.textContent = '编辑';
+}
+
+window.addEventListener('pagehide', () => {
+  ingCloseEditors();
+  clearTimeout(ingAutoTimer);
+  ingParsePending = false;
+  ingFailedImages = [];
+  ing('ingOcrError').hidden = true;
+  ing('ingText').value = '';
+  ingSyncParse();
+});
+
+// 页面版本自检：老页面（meta 缺失/版本不符）提示强制刷新，避免拿旧 JS 当新功能
+(async () => {
+  try {
+    const meta = document.querySelector('meta[name="reclaim-ui-version"]');
+    const r = await fetch('/api/version', { headers: { 'x-reclaim-token': TOKEN } });
+    const j = await r.json();
+    if (!meta || meta.getAttribute('content') !== j.ui) {
+      const bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;background:#f59e0b;color:#0f1115;'
+        + 'font-weight:700;text-align:center;padding:8px 12px;font-size:13px';
+      bar.textContent = '检测到页面是旧版本，请强制刷新（⌘⇧R / Ctrl+F5）后再操作';
+      document.body.appendChild(bar);
+    }
+  } catch { /* 自检失败不影响使用 */ }
+})();
+
+loadAiAudit();
+</script>
+</body>
+</html>

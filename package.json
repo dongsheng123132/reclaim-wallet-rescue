@@ -1,0 +1,53 @@
+{
+  "name": "reclaim-wallet-rescue",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Reclaim - Local-only open-source Web3 key hygiene, OCR screenshot audit, mnemonic recovery, and non-custodial ghost-chain asset evacuation",
+  "license": "Apache-2.0",
+  "bin": {
+    "reclaim": "./dist/cli.js",
+    "butler": "./dist/cli.js"
+  },
+  "scripts": {
+    "reclaim": "tsx src/cli.ts",
+    "butler": "tsx src/cli.ts",
+    "ingest": "tsx src/cli.ts vault ingest \"$HOME/.reclaim/vault.json\"",
+    "ingest:inbox": "mkdir -p \"$HOME/.reclaim/inbox\" && tsx src/cli.ts vault ingest \"$HOME/.reclaim/vault.json\" --dir \"$HOME/.reclaim/inbox\"",
+    "inbox:watch": "mkdir -p \"$HOME/.reclaim/inbox\" && tsx src/cli.ts vault ingest \"$HOME/.reclaim/vault.json\" --dir \"$HOME/.reclaim/inbox\" --watch",
+    "web": "tsx src/server.ts",
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/hygiene/ocr',{recursive:true});fs.copyFileSync('src/hygiene/ocr/windows-ocr.ps1','dist/hygiene/ocr/windows-ocr.ps1')\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@cetusprotocol/aggregator-sdk": "1.7.6",
+    "@cosmjs/proto-signing": "^0.39.0",
+    "@cosmjs/stargate": "^0.39.0",
+    "@mysten/sui": "^2.39.1",
+    "@noble/curves": "^1.6.0",
+    "@noble/hashes": "^1.5.0",
+    "@polkadot/keyring": "^14.0.3",
+    "@scallop-io/sui-scallop-sdk": "5.4.4",
+    "@scure/base": "^1.2.0",
+    "@scure/bip32": "^1.5.0",
+    "@scure/bip39": "^1.4.0",
+    "@scure/btc-signer": "^2.4.1",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4",
+    "ed25519-hd-key": "^1.3.0",
+    "undici": "^7.28.0",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "overrides": {
+    "@cetusprotocol/aggregator-sdk": {
+      "@mysten/sui": "$@mysten/sui"
+    }
+  }
+}
