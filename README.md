@@ -14,6 +14,8 @@
 > **100% 本地运行 · 零云端上传 · 默认只读预演 · 为自有钱包自救、乱序助记词抢救与多链资产盘点而生**
 >
 > **作者 / 维护者**：贺去病（He Fangsheng，常驻中国广东深圳 · [web3.hequbing.com](https://web3.hequbing.com/)）  
+
+本项目的官网卡片：[Reclaim 钱包自救](https://www.hequbing.com/#p-reclaim-wallet-rescue)
 > **配套 Apache-2.0 开源工具**：[chain-audit-cli](https://github.com/dongsheng123132/chain-audit-cli)（零签名多链对账与只读取证）｜ [btc-quantum-radar](https://github.com/dongsheng123132/btc-quantum-radar)（BTC 公钥量子暴露体检）
 
 ---
@@ -85,3 +87,13 @@ node node_modules/tsx/dist/cli.mjs src/cli.ts vault watch-export --vault ~/.recl
 - **开源协议 / License**：**[Apache License 2.0](./LICENSE)**（含明确的免责、专利授权与商标保留条款）。
 - **合法使用与三不红线**：仅供用户在本人设备上对自己合法拥有或已取得合法书面授权的钱包自查使用；**零托管不碰资金 · 零接触客户私钥原件 · 零兑换零法币中介**。
 - **广东 / 深圳及全球远程只读技术咨询**：如果你遇到旧设备助记词顺序错乱、派生路径排查困难、鬼城公链资产撤离规划，或需要开源工具私有化定制，请访问 **[https://web3.hequbing.com/](https://web3.hequbing.com/)**（微信 `hecare888` ｜ Email `hefangsheng@gmail.com` ｜ X [@Bitplus888](https://x.com/Bitplus888) ｜ Telegram [@dsds8848](https://t.me/dsds8848)）。沟通严禁发送任何明文助记词或私钥。
+
+<!-- xlink:related -->
+
+## 相关项目
+
+- [chain-audit-cli](https://github.com/dongsheng123132/chain-audit-cli): 零签名、零私钥的多链对账 CLI：把公开地址或交易哈希变成带区块高度、RPC 数据源与原始响应 SHA-256 的报告。查不到就写未知，不写 0。
+- [BTC 量子雷达](https://github.com/dongsheng123132/btc-quantum-radar): 零依赖、零私钥、纯只读的比特币公钥量子暴露体检与原始区块金丝雀监控。在线版输入公钥或地址即可看到四态结论。
+- [MoneySwitch 钱包](https://github.com/dongsheng123132/moneyswitch): 自托管的 Web3 云钱包：每个 agent 一把 MoneyKey，带每日/总额/单笔限额、允许主机、到期与吊销；超过阈值的人工审批，私钥始终留在服务器。
+
+全部项目见[官网项目索引](https://www.hequbing.com/#p-reclaim-wallet-rescue)。
